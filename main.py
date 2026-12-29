@@ -19,6 +19,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
 #First pydantic model to validate the input data for the ML model
 class StudentData(BaseModel):
     Age: int = Field(..., ge=10, le=100 )
