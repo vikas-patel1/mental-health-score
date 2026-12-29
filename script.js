@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const API_BASE = window.location.origin;
+  const API_BASE = "http://127.0.0.1:2200";
 
   const form = document.getElementById("predict-form");
   const submitBtn = document.getElementById("submit-btn");
@@ -17,6 +17,7 @@
   const scoreBandEl = document.getElementById("score-band");
   const scoreContextEl = document.getElementById("score-context");
   const gaugeFill = document.getElementById("gauge-fill");
+  const errorLabelEl = document.getElementById("error-label");
   const errorCopyEl = document.getElementById("error-copy");
 
   const GAUGE_ARC_LENGTH = 314; // approx pi * r(100)
@@ -94,16 +95,16 @@
     const errors = [];
 
     const numericChecks = [
-      ["Age", "age", 10, 100],
-      ["Avg_Daily_Usage_Hours", "avg_daily_usage_hours", 0, 24],
-      ["Daily_Unlocks", "daily_unlocks", 0, Infinity],
-      ["Study_Hours", "study_hours", 0, 24],
-      ["Physical_Activity_Hours", "physical_activity_hours", 0, 24],
-      ["Sleep_Hours_Per_Night", "sleep_hours_per_night", 0, 24],
+      ["age", 10, 100],
+      ["avg_daily_usage_hours", 0, 24],
+      ["daily_unlocks", 0, Infinity],
+      ["study_hours", 0, 24],
+      ["physical_activity_hours", 0, 24],
+      ["sleep_hours_per_night", 0, 24],
     ];
 
-    numericChecks.forEach(([key, inputId, min, max]) => {
-      const input = document.getElementById(inputId);
+    numericChecks.forEach(([key, min, max]) => {
+      const input = document.getElementById(key);
       const val = payload[key];
       if (val === "" || val === null || Number.isNaN(val)) {
         errors.push([input, "This field is required."]);
@@ -112,20 +113,14 @@
       }
     });
 
-    [
-      ["Gender", "gender"],
-      ["Country", "country"],
-      ["Academic_Level", "academic_level"],
-      ["Most_Used_Platform", "most_used_platform"],
-      ["Purpose_Of_Use", "purpose_of_use"],
-    ].forEach(([key, inputId]) => {
-      const input = document.getElementById(inputId);
+    ["gender", "country", "academic_level", "most_used_platform", "purpose_of_use"].forEach((key) => {
+      const input = document.getElementById(key);
       if (!payload[key] || String(payload[key]).trim() === "") {
         errors.push([input, "This field is required."]);
       }
     });
 
-    if (!payload.Stress_Level) {
+    if (!payload.stress_level) {
       errors.push([stressHiddenInput, "Pick a stress level."]);
     }
 
@@ -138,18 +133,18 @@
   function collectPayload() {
     const fd = new FormData(form);
     return {
-      Age: fd.get("age") === "" ? NaN : parseInt(fd.get("age"), 10),
-      Gender: fd.get("gender") || "",
-      Country: (fd.get("country") || "").trim(),
-      Academic_Level: fd.get("academic_level") || "",
-      Most_Used_Platform: fd.get("most_used_platform") || "",
-      Purpose_Of_Use: fd.get("purpose_of_use") || "",
-      Avg_Daily_Usage_Hours: fd.get("avg_daily_usage_hours") === "" ? NaN : parseFloat(fd.get("avg_daily_usage_hours")),
-      Daily_Unlocks: fd.get("daily_unlocks") === "" ? NaN : parseInt(fd.get("daily_unlocks"), 10),
-      Study_Hours: fd.get("study_hours") === "" ? NaN : parseFloat(fd.get("study_hours")),
-      Physical_Activity_Hours: fd.get("physical_activity_hours") === "" ? NaN : parseFloat(fd.get("physical_activity_hours")),
-      Sleep_Hours_Per_Night: fd.get("sleep_hours_per_night") === "" ? NaN : parseFloat(fd.get("sleep_hours_per_night")),
-      Stress_Level: fd.get("stress_level") || "",
+      age: fd.get("age") === "" ? NaN : parseInt(fd.get("age"), 10),
+      gender: fd.get("gender") || "",
+      country: (fd.get("country") || "").trim(),
+      academic_level: fd.get("academic_level") || "",
+      most_used_platform: fd.get("most_used_platform") || "",
+      purpose_of_use: fd.get("purpose_of_use") || "",
+      avg_daily_usage_hours: fd.get("avg_daily_usage_hours") === "" ? NaN : parseFloat(fd.get("avg_daily_usage_hours")),
+      daily_unlocks: fd.get("daily_unlocks") === "" ? NaN : parseInt(fd.get("daily_unlocks"), 10),
+      study_hours: fd.get("study_hours") === "" ? NaN : parseFloat(fd.get("study_hours")),
+      physical_activity_hours: fd.get("physical_activity_hours") === "" ? NaN : parseFloat(fd.get("physical_activity_hours")),
+      sleep_hours_per_night: fd.get("sleep_hours_per_night") === "" ? NaN : parseFloat(fd.get("sleep_hours_per_night")),
+      stress_level: fd.get("stress_level") || "",
     };
   }
 
